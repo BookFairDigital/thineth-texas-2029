@@ -34,6 +34,30 @@ body{min-height:100vh;background:radial-gradient(circle at 50% 30%,#33415c,#1218
 body{padding-bottom:98px}
 }
 </style>
+<style>
+/* mobile-match: phone layout */
+@media (max-width:760px){
+body{min-height:100dvh;justify-content:flex-start;gap:10px;padding:12px 12px calc(92px + env(safe-area-inset-bottom))}
+#stage{flex:1;display:grid;place-items:center;width:100%}
+nav{gap:14px}
+nav button{padding:8px 22px}
+small{font-size:.85rem;text-align:center}
+.reg-btn{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(50vw - 16px);min-height:66px;padding:9px 10px;border-radius:16px;gap:9px}
+.reg-left{left:10px}
+.reg-right{right:10px}
+.reg-icon{width:40px;height:40px}
+.reg-icon svg{width:26px;height:26px}
+.reg-name{font-size:.9rem;white-space:nowrap}
+.reg-sub{font-size:.72rem;line-height:1.2}
+}
+@media (max-width:360px){
+.reg-btn{gap:7px;padding:8px}
+.reg-icon{width:34px;height:34px}
+.reg-icon svg{width:22px;height:22px}
+.reg-name{font-size:.82rem}
+.reg-sub{font-size:.68rem}
+}
+</style>
 </head>
 <body>
 <style>
