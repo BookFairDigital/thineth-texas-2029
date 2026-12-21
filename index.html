@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2029 Class Booklet</title>
+<meta name="claude:search" content="A page-turning booklet viewer, also called a flipbook. Readers swipe, click or use arrow keys to turn pages. It shows the 2029 A/L class booklet of Thineth and Texas institutes, with covers, teachers and time tables on a dark backdrop, two pages side by side on wide screens and one on phones.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% 30%,#33415c,#121826);color:#e9ecf3;font:16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{perspective:2200px;touch-action:pan-y pinch-zoom;cursor:pointer;user-select:none}
+#book{position:relative;transform-style:preserve-3d;transition:transform .8s}
+.leaf{position:absolute;top:0;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .3s}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#fff;color:#243047;box-shadow:0 8px 28px #0008}
+.back{transform:rotateY(180deg)}
+.face img{width:100%;height:100%;object-fit:contain;display:block}
+.pg{height:100%;padding:9%;display:flex;flex-direction:column;gap:5%}
+.pg h2{font:600 1.35rem Georgia,serif}
+.ph{flex:1;border:2px dashed #b9b09a;display:grid;place-items:center;color:#857c66;text-align:center;padding:8px}
+.num{text-align:center;font-size:.8rem;color:#857c66}
+.cover{background:linear-gradient(150deg,#14315c,#0b7a75);color:#fff;justify-content:center;text-align:center}
+.cover h1{font:700 2rem/1.2 Georgia,serif}
+nav{display:flex;align-items:center;gap:16px}
+button{font:inherit;color:inherit;background:#ffffff1a;border:1px solid #ffffff40;border-radius:999px;padding:8px 20px;cursor:pointer}
+button:disabled{opacity:.3;cursor:default}
+#count{min-width:90px;text-align:center}
+</style>
+<div id="stage" aria-label="Booklet"><div id="book"></div></div>
+<nav>
+<button id="prev" aria-label="Previous page">‹</button>
+<span id="count"></span>
+<button id="next" aria-label="Next page">›</button>
+</nav>
+<small>Swipe or click to turn the page</small>
+<script>
+const TOTAL=20,RATIO=1.417;
+function page(n){
+  if(n>TOTAL)return '';
+  return `<img src="p/${String(n-1).padStart(2,'0')}.jpg" alt="${n===1?'Front cover':n===TOTAL?'Back cover':'Page '+(n-1)}" draggable="false">`;
+}
+const book=document.getElementById('book'),stage=document.getElementById('stage');
+let cur=1,double,w,leaves=[];
+function build(){
+  double=innerWidth>=760;
+  const maxH=innerHeight-150,maxW=(innerWidth-32)/(double?2:1);
+  w=Math.max(240,Math.min(maxW,maxH*RATIO,900));
+  stage.style.width=book.style.width=(double?w*2:w)+'px';
+  book.style.height=w/RATIO+'px';
+  book.innerHTML='';leaves=[];
+  const step=double?2:1;
+  for(let n=1;n<=TOTAL;n+=step){
+    const l=document.createElement('div');
+    l.className='leaf';l.style.width=w+'px';l.style.left=(double?w:0)+'px';
+    l.innerHTML=`<div class="face">${page(n)}</div><div class="face back">${double?page(n+1):''}</div>`;
+    book.appendChild(l);leaves.push(l);
+  }
+  show();
+}
+function show(){
+  const last=double?leaves.length:leaves.length-1;
+  const turned=Math.min(last,double?Math.floor(cur/2):cur-1);
+  leaves.forEach((l,i)=>{
+    const f=i<turned;
+    l.style.transform=`translateZ(${(f?i:leaves.length-i)*.3}px) rotateY(${f?-180:0}deg)`;
+    l.style.opacity=!double&&f?0:1;
+    l.style.pointerEvents=f&&!double?'none':'';
+  });
+  let shift=0;
+  if(double){if(turned===0)shift=-w/2;else if(turned===leaves.length)shift=w/2}
+  book.style.transform=`translateX(${shift}px)`;
+  const a=double?Math.max(1,turned*2):cur,b=double&&turned>0&&turned*2+1<=TOTAL?turned*2+1:0;
+  document.getElementById('count').textContent=(b?a+'–'+b:a)+' / '+TOTAL;
+  document.getElementById('prev').disabled=a===1;
+  document.getElementById('next').disabled=(b||a)===TOTAL;
+}
+function go(d){
+  if(double){const t=Math.max(0,Math.min(leaves.length,Math.floor(cur/2)+d));cur=Math.max(1,t*2)}
+  else cur=Math.max(1,Math.min(TOTAL,cur+d));
+  show();
+}
+document.getElementById('prev').onclick=()=>go(-1);
+document.getElementById('next').onclick=()=>go(1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+let x0=null;
+stage.addEventListener('pointerdown',e=>x0=e.isPrimary?e.clientX:null);
+stage.addEventListener('pointercancel',()=>x0=null);
+stage.addEventListener('pointerup',e=>{
+  if(x0===null)return;const dx=e.clientX-x0;x0=null;
+  if(Math.abs(dx)>40)go(dx<0?1:-1);
+  else{const r=stage.getBoundingClientRect();go(e.clientX>r.left+r.width/2?1:-1)}
+});
+let lastW=innerWidth;
+addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;build()}});
+build();
+</script>
+</body>
+</html>
